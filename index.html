@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predict</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#0f172a; color:#e2e8f0; min-height:100vh; }
+.container { max-width:900px; margin:0 auto; padding:20px; }
+h1 { font-size:28px; color:#f8fafc; }
+h1 span { color:#3b82f6; }
+.subtitle { color:#64748b; font-size:13px; margin-bottom:24px; }
+
+/* Tabs */
+.tabs { display:flex; gap:4px; margin-bottom:24px; }
+.tab { padding:8px 20px; background:#1e293b; border:none; color:#94a3b8; border-radius:8px 8px 0 0; cursor:pointer; font-size:14px; }
+.tab.active { background:#1e293b; color:#f8fafc; border-bottom:2px solid #3b82f6; }
+
+/* Input */
+.input-area { background:#1e293b; border-radius:12px; padding:20px; margin-bottom:24px; }
+.input-row { display:flex; gap:12px; }
+input[type="text"] { flex:1; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px 16px; color:#f8fafc; font-size:15px; outline:none; }
+input[type="text"]:focus { border-color:#3b82f6; }
+input[type="text"]::placeholder { color:#475569; }
+.btn { background:#3b82f6; color:#fff; border:none; border-radius:8px; padding:12px 24px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.btn:hover { background:#2563eb; }
+.btn:disabled { background:#334155; color:#64748b; cursor:not-allowed; }
+.mode-row { display:flex; gap:16px; margin-top:10px; align-items:center; }
+.mode-row label { color:#94a3b8; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:4px; }
+
+/* FRED indicators */
+.fred-strip { display:flex; gap:8px; overflow-x:auto; margin-bottom:20px; padding:4px 0; }
+.fred-chip { background:#1e293b; border-radius:8px; padding:8px 14px; white-space:nowrap; min-width:120px; text-align:center; flex-shrink:0; }
+.fred-chip .label { font-size:10px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; }
+.fred-chip .val { font-size:18px; font-weight:700; color:#f8fafc; margin:2px 0; }
+.fred-chip .chg { font-size:11px; }
+.fred-chip .chg.up { color:#22c55e; }
+.fred-chip .chg.down { color:#ef4444; }
+.fred-chip .date { font-size:9px; color:#475569; }
+
+/* Loading */
+.loading { text-align:center; padding:40px; display:none; }
+.loading.show { display:block; }
+.spinner { display:inline-block; width:32px; height:32px; border:3px solid #334155; border-top-color:#3b82f6; border-radius:50%; animation:spin 0.8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-text { color:#94a3b8; margin-top:12px; font-size:14px; }
+
+/* Report */
+.report { display:none; }
+.report.show { display:block; }
+.hero-card { background:#1e293b; border-radius:16px; padding:24px; margin-bottom:20px; text-align:center; }
+.call-badge { display:inline-block; padding:6px 20px; border-radius:20px; font-size:14px; font-weight:700; letter-spacing:1px; margin-bottom:8px; }
+.call-NO { background:#22c55e22; color:#22c55e; }
+.call-PROB-NOT { background:#86efac22; color:#86efac; }
+.call-COIN-FLIP { background:#f9731622; color:#f97316; }
+.call-PROB-YES { background:#fb923c22; color:#fb923c; }
+.call-YES { background:#ef444422; color:#ef4444; }
+.probability { font-size:56px; font-weight:800; margin:8px 0; }
+.action-line { color:#94a3b8; font-size:14px; font-style:italic; margin-top:8px; max-width:600px; display:inline-block; }
+
+/* Markdown report */
+.report-body { background:#1e293b; border-radius:12px; padding:20px; margin-bottom:20px; line-height:1.7; font-size:14px; }
+.report-body h2 { font-size:18px; color:#f8fafc; margin:16px 0 8px; }
+.report-body h3 { font-size:15px; color:#94a3b8; margin:14px 0 6px; }
+.report-body strong { color:#f8fafc; }
+.report-body table { width:100%; border-collapse:collapse; margin:8px 0; font-size:13px; }
+.report-body th { text-align:left; padding:6px 8px; background:#0f172a; color:#94a3b8; font-size:11px; text-transform:uppercase; }
+.report-body td { padding:6px 8px; border-bottom:1px solid #0f172a; }
+.report-body ul, .report-body ol { padding-left:20px; margin:4px 0; }
+.report-body li { margin:2px 0; }
+.report-body p { margin:6px 0; }
+
+/* Polymarket sidebar */
+.poly-matches { background:#1e293b; border-radius:12px; padding:16px; margin-bottom:20px; }
+.poly-matches h3 { font-size:13px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px; }
+.poly-match { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #0f172a; }
+.poly-match:last-child { border-bottom:none; }
+.poly-q { font-size:13px; color:#e2e8f0; flex:1; }
+.poly-price { font-size:18px; font-weight:700; color:#f8fafc; margin-left:12px; }
+.poly-vol { font-size:10px; color:#64748b; }
+
+/* Dashboard tab */
+.dash-frame { width:100%; border:none; min-height:80vh; border-radius:12px; }
+
+/* Responsive */
+@media (max-width:640px) {
+  .input-row { flex-direction:column; }
+  .probability { font-size:40px; }
+  .container { padding:12px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><span>Predict</span> Framework</h1>
+<div class="subtitle">Calibrated probability estimates powered by Gemini + Polymarket + FRED</div>
+
+<!-- FRED live strip -->
+<div class="fred-strip" id="fred-strip">
+  <div class="fred-chip"><div class="label">Loading...</div></div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('predict')">New Prediction</button>
+  <button class="tab" onclick="switchTab('dashboard')">Dashboard</button>
+</div>
+
+<!-- Predict Tab -->
+<div id="tab-predict">
+  <div class="input-area">
+    <div class="input-row">
+      <input type="text" id="question" placeholder="Will the US-Iran ceasefire collapse by April 21?" autocomplete="off">
+      <button class="btn" id="run-btn" onclick="runPrediction()">Run Prediction</button>
+    </div>
+    <div class="mode-row">
+      <label><input type="radio" name="mode" value="essential" checked> Essential (full pipeline)</label>
+      <label><input type="radio" name="mode" value="quick"> Quick (Fermi + search)</label>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">Analyzing question...</div>
+  </div>
+
+  <div class="report" id="report">
+    <div class="hero-card">
+      <div id="call-badge" class="call-badge">--</div>
+      <div id="probability" class="probability" style="color:#3b82f6">--%</div>
+      <div id="action-line" class="action-line"></div>
+    </div>
+
+    <div class="poly-matches" id="poly-section" style="display:none">
+      <h3>Polymarket Comparison</h3>
+      <div id="poly-list"></div>
+    </div>
+
+    <div class="report-body" id="report-body"></div>
+  </div>
+</div>
+
+<!-- Dashboard Tab -->
+<div id="tab-dashboard" style="display:none">
+  <iframe class="dash-frame" id="dash-frame" src="dashboard.html"></iframe>
+</div>
+
+</div>
+
+<script>
+const API_URL = 'https://wzkxzfjykuepljxqdwem.supabase.co/functions/v1/predict-api';
+const FRED_API_KEY = '23a422a427925c6da2468cf6004a099d';
+
+// Tab switching
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-predict').style.display = tab === 'predict' ? 'block' : 'none';
+  document.getElementById('tab-dashboard').style.display = tab === 'dashboard' ? 'block' : 'none';
+}
+
+// FRED real-time indicators
+async function loadFred() {
+  const series = [
+    { id: 'DCOILBRENTEU', label: 'Brent Oil', prefix: '$', suffix: '' },
+    { id: 'SP500', label: 'S&P 500', prefix: '', suffix: '' },
+    { id: 'VIXCLS', label: 'VIX', prefix: '', suffix: '' },
+    { id: 'DFF', label: 'Fed Rate', prefix: '', suffix: '%' },
+    { id: 'GASREGW', label: 'US Gas', prefix: '$', suffix: '/gal' },
+    { id: 'T10Y2Y', label: '10Y-2Y Spread', prefix: '', suffix: '%' },
+  ];
+
+  const strip = document.getElementById('fred-strip');
+  strip.innerHTML = '';
+
+  for (const s of series) {
+    try {
+      const res = await fetch(
+        `https://api.stlouisfed.org/fred/series/observations?series_id=${s.id}&api_key=${FRED_API_KEY}&file_type=json&sort_order=desc&limit=2`
+      );
+      const data = await res.json();
+      const obs = (data.observations || []).filter(o => o.value !== '.');
+      if (obs.length >= 1) {
+        const val = parseFloat(obs[0].value);
+        const prev = obs.length >= 2 ? parseFloat(obs[1].value) : val;
+        const change = val - prev;
+        const pct = prev !== 0 ? (change / prev * 100) : 0;
+        const isUp = change >= 0;
+
+        strip.innerHTML += `
+          <div class="fred-chip">
+            <div class="label">${s.label}</div>
+            <div class="val">${s.prefix}${val.toLocaleString(undefined, {maximumFractionDigits:2})}${s.suffix}</div>
+            <div class="chg ${isUp ? 'up' : 'down'}">${isUp ? '&#9650;' : '&#9660;'} ${change >= 0 ? '+' : ''}${change.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)</div>
+            <div class="date">${obs[0].date}</div>
+          </div>`;
+      }
+    } catch { /* skip */ }
+  }
+}
+
+// Run prediction
+async function runPrediction() {
+  const question = document.getElementById('question').value.trim();
+  if (!question) return;
+
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const btn = document.getElementById('run-btn');
+  const loading = document.getElementById('loading');
+  const report = document.getElementById('report');
+
+  btn.disabled = true;
+  loading.classList.add('show');
+  report.classList.remove('show');
+
+  const steps = ['Analyzing question...', 'Fetching Polymarket data...', 'Running calibration pipeline...', 'Generating report...'];
+  let step = 0;
+  const stepInterval = setInterval(() => {
+    step = Math.min(step + 1, steps.length - 1);
+    document.getElementById('loading-text').textContent = steps[step];
+  }, 3000);
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, mode }),
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      alert('Error: ' + data.error);
+      return;
+    }
+
+    // Render hero card
+    const parsed = data.parsed || {};
+    const prob = parsed.probability ?? '?';
+    const call = parsed.call ?? 'COIN FLIP';
+    const callClass = call.replace(/\s+/g, '-').replace(/[^A-Z-]/gi, '').toUpperCase();
+
+    document.getElementById('call-badge').textContent = call;
+    document.getElementById('call-badge').className = `call-badge call-${callClass}`;
+    document.getElementById('probability').textContent = `${prob}%`;
+    document.getElementById('probability').style.color = probColor(prob);
+    document.getElementById('action-line').textContent = parsed.action ?? '';
+
+    // Polymarket matches
+    const polySection = document.getElementById('poly-section');
+    const polyList = document.getElementById('poly-list');
+    if (data.polymarket && data.polymarket.length > 0) {
+      polySection.style.display = 'block';
+      polyList.innerHTML = data.polymarket.map(m => `
+        <div class="poly-match">
+          <div>
+            <div class="poly-q">${m.question}</div>
+            <div class="poly-vol">$${m.volume.toLocaleString()} volume</div>
+          </div>
+          <div class="poly-price">${m.price}%</div>
+        </div>
+      `).join('');
+    } else {
+      polySection.style.display = 'none';
+    }
+
+    // Render markdown report
+    document.getElementById('report-body').innerHTML = markdownToHtml(data.report);
+
+    report.classList.add('show');
+  } catch (err) {
+    alert('Failed to connect: ' + err.message);
+  } finally {
+    clearInterval(stepInterval);
+    loading.classList.remove('show');
+    btn.disabled = false;
+  }
+}
+
+function probColor(p) {
+  if (p <= 15) return '#22c55e';
+  if (p <= 35) return '#86efac';
+  if (p <= 50) return '#f97316';
+  if (p <= 65) return '#fb923c';
+  if (p <= 85) return '#ef4444';
+  return '#dc2626';
+}
+
+// Simple markdown to HTML
+function markdownToHtml(md) {
+  if (!md) return '';
+  let html = md
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^\| (.+) \|$/gm, (match) => {
+      const cells = match.split('|').filter(c => c.trim());
+      const isHeader = cells.some(c => c.trim().match(/^-+$/));
+      if (isHeader) return '';
+      const tag = 'td';
+      return '<tr>' + cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join('') + '</tr>';
+    })
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>');
+
+  // Wrap table rows
+  html = html.replace(/(<tr>.*?<\/tr>\s*)+/g, '<table>$&</table>');
+
+  return `<p>${html}</p>`;
+}
+
+// Enter key to submit
+document.getElementById('question').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') runPrediction();
+});
+
+// Load FRED on page load, refresh every 5 min
+loadFred();
+setInterval(loadFred, 300000);
+</script>
+</body>
+</html>

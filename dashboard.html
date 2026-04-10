@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predict Dashboard</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#0f172a; color:#e2e8f0; padding:20px; }
+h1 { font-size:24px; margin-bottom:4px; color:#f8fafc; }
+h2 { font-size:18px; margin:24px 0 12px; color:#94a3b8; border-bottom:1px solid #1e293b; padding-bottom:8px; }
+.subtitle { color:#64748b; font-size:13px; margin-bottom:20px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:24px; }
+.card { background:#1e293b; border-radius:12px; padding:16px; text-align:center; }
+.card .number { font-size:32px; font-weight:700; color:#f8fafc; }
+.card .label { font-size:12px; color:#64748b; margin-top:4px; text-transform:uppercase; letter-spacing:1px; }
+.card.alert .number { color:#ef4444; }
+.fred-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-bottom:24px; }
+.fred-card { background:#1e293b; border-radius:10px; padding:12px; text-align:center; }
+.fred-label { font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; }
+.fred-value { font-size:20px; font-weight:700; color:#f8fafc; margin:4px 0; }
+.fred-change { font-size:13px; }
+.fred-date { font-size:10px; color:#475569; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; padding:8px 10px; background:#1e293b; color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; position:sticky; top:0; }
+td { padding:8px 10px; border-bottom:1px solid #1e293b; }
+tr:hover { background:#1e293b44; }
+.id { color:#64748b; font-size:12px; width:40px; }
+.question { max-width:400px; }
+.estimate { min-width:100px; white-space:nowrap; border-radius:6px; }
+.call { font-size:10px; color:#94a3b8; margin-left:6px; }
+.market, .drift, .expires, .conf { text-align:center; font-size:12px; }
+.domain-tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+.domain-tag.geopolitics { background:#3b82f622; color:#60a5fa; }
+.domain-tag.politics { background:#8b5cf622; color:#a78bfa; }
+.domain-tag.economics { background:#f59e0b22; color:#fbbf24; }
+.domain-tag.technology { background:#06b6d422; color:#22d3ee; }
+.domain-tag.business { background:#10b98122; color:#34d399; }
+.domain-tag.conspiracy { background:#ef444422; color:#f87171; }
+.domain-tag.health { background:#ec489922; color:#f472b6; }
+.domain-tag.climate { background:#84cc1622; color:#a3e635; }
+.badge { display:inline-block; padding:1px 6px; border-radius:8px; font-size:9px; font-weight:600; margin-left:6px; }
+.badge.resolved { background:#22c55e22; color:#22c55e; }
+.badge.stale { background:#f59e0b22; color:#f59e0b; }
+.domain-bar { display:flex; align-items:center; gap:8px; margin:4px 0; }
+.domain-bar .bar { height:16px; background:#3b82f644; border-radius:4px; min-width:4px; }
+.domain-bar span:last-child { color:#64748b; font-size:12px; }
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media (max-width:768px) { .grid-2 { grid-template-columns:1fr; } }
+.resolved-table td { font-size:12px; color:#94a3b8; }
+</style>
+</head>
+<body>
+
+<h1>Predict Dashboard</h1>
+<div class="subtitle">Generated 2026-04-09 23:36 | Framework v6 + 7 tools</div>
+
+<div class="cards">
+    <div class="card"><div class="number">47</div><div class="label">Active</div></div>
+    <div class="card"><div class="number">5</div><div class="label">Resolved</div></div>
+    <div class="card alert"><div class="number">3</div><div class="label">Alerts (&gt;10pp drift)</div></div>
+    <div class="card"><div class="number">52</div><div class="label">Total</div></div>
+</div>
+
+<h2>Economic Indicators (FRED)</h2>
+<div class="fred-cards">
+        <div class="fred-card">
+            <div class="fred-label">Brent Oil</div>
+            <div class="fred-value">127.61</div>
+            <div class="fred-change" style="color:#22c55e">
+                &#9650; +8.05 (+6.7%)
+            </div>
+            <div class="fred-date">2026-04-02</div>
+        </div>
+        <div class="fred-card">
+            <div class="fred-label">S&P 500</div>
+            <div class="fred-value">6,824.66</div>
+            <div class="fred-change" style="color:#22c55e">
+                &#9650; +41.85 (+0.6%)
+            </div>
+            <div class="fred-date">2026-04-09</div>
+        </div>
+        <div class="fred-card">
+            <div class="fred-label">VIX</div>
+            <div class="fred-value">21.04</div>
+            <div class="fred-change" style="color:#ef4444">
+                &#9660; -4.74 (-18.4%)
+            </div>
+            <div class="fred-date">2026-04-08</div>
+        </div>
+        <div class="fred-card">
+            <div class="fred-label">Fed Rate</div>
+            <div class="fred-value">3.64</div>
+            <div class="fred-change" style="color:#22c55e">
+                &#9650; +0.00 (+0.0%)
+            </div>
+            <div class="fred-date">2026-04-08</div>
+        </div>
+        <div class="fred-card">
+            <div class="fred-label">US Gas</div>
+            <div class="fred-value">4.12</div>
+            <div class="fred-change" style="color:#22c55e">
+                &#9650; +0.13 (+3.3%)
+            </div>
+            <div class="fred-date">2026-04-06</div>
+        </div></div>
+
+<h2>Active Predictions</h2>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+    <th>#</th>
+    <th>Question</th>
+    <th>Domain</th>
+    <th>Estimate</th>
+    <th>Polymarket</th>
+    <th>Drift</th>
+    <th>Expires</th>
+    <th>Conf</th>
+</tr>
+</thead>
+<tbody>
+        <tr>
+            <td class="id">#48</td>
+            <td class="question">Will US-Iran ceasefire collapse (strikes resume or framework abandoned) by  </td>
+            <td class="domain"><span class="domain-tag geopolitics">geopolitics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #ef444422 78.0%, transparent 78.0%)">
+                <strong style="color:#ef4444">78%</strong>
+                <span class="call">Prob YES</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">11d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#17</td>
+            <td class="question">Terrible cyber legislation proposed? </td>
+            <td class="domain"><span class="domain-tag politics">politics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fb923c22 75.0%, transparent 75.0%)">
+                <strong style="color:#fb923c">75%</strong>
+                <span class="call">Prob YES</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#35</td>
+            <td class="question">SCAN: Super El Nino develops by end 2026? </td>
+            <td class="domain"><span class="domain-tag climate">climate</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fb923c22 70.0%, transparent 70.0%)">
+                <strong style="color:#fb923c">70%</strong>
+                <span class="call">Prob YES</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#47</td>
+            <td class="question">SCAN: Anti-war protest arrest footage becomes defining 2026 image? </td>
+            <td class="domain"><span class="domain-tag politics">politics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fb923c22 70.0%, transparent 70.0%)">
+                <strong style="color:#fb923c">70%</strong>
+                <span class="call">Prob YES</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#33</td>
+            <td class="question">Adam Back is Satoshi Nakamoto? </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fb923c22 65.0%, transparent 65.0%)">
+                <strong style="color:#fb923c">65%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">04-08-27</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#49</td>
+            <td class="question">Will Brent crude oil exceed $130/bbl at any point before May 8, 2026? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fb923c22 62.0%, transparent 62.0%)">
+                <strong style="color:#fb923c">62%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market">15%</td>
+            <td class="drift"><span style="color:#ef4444;font-weight:bold">-47pp</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#40</td>
+            <td class="question">SCAN: Helium shortage from Qatar supply cutoff within 3 months? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 60.0%, transparent 60.0%)">
+                <strong style="color:#f97316">60%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#21</td>
+            <td class="question">Kash Patel leaves Trump admin before Jan 2027? </td>
+            <td class="domain"><span class="domain-tag politics">politics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 59.0%, transparent 59.0%)">
+                <strong style="color:#f97316">59%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#1</td>
+            <td class="question">Anthropic masks Sonnet 5 as Opus 4.6, gates Mythos? </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 55.0%, transparent 55.0%)">
+                <strong style="color:#f97316">55%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">27d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#38</td>
+            <td class="question">SCAN: US munitions shortage constrains ops if ceasefire collapses? </td>
+            <td class="domain"><span class="domain-tag geopolitics">geopolitics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 55.0%, transparent 55.0%)">
+                <strong style="color:#f97316">55%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">12d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#42</td>
+            <td class="question">SCAN: Sept 2026 multi-domain stress convergence (3+ of 4 stressors)? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 55.0%, transparent 55.0%)">
+                <strong style="color:#f97316">55%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#46</td>
+            <td class="question">SCAN: 5+ measles deaths US 2026 becomes top-5 national story? </td>
+            <td class="domain"><span class="domain-tag health">health</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 55.0%, transparent 55.0%)">
+                <strong style="color:#f97316">55%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#2</td>
+            <td class="question">US gradually distances from Israel, reduces aid by 2030? </td>
+            <td class="domain"><span class="domain-tag geopolitics">geopolitics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 45.0%, transparent 45.0%)">
+                <strong style="color:#f97316">45%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">177d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#26</td>
+            <td class="question">Taxes radically transform (income→AI/capital) 10-20yr? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 45.0%, transparent 45.0%)">
+                <strong style="color:#f97316">45%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">04-08-27</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#30</td>
+            <td class="question">Best OpenClaw features go to OpenAI products first? </td>
+            <td class="domain"><span class="domain-tag business">business</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 45.0%, transparent 45.0%)">
+                <strong style="color:#f97316">45%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#37</td>
+            <td class="question">SCAN: UAE enters recession (2 neg quarters) in 2026? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 45.0%, transparent 45.0%)">
+                <strong style="color:#f97316">45%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#51</td>
+            <td class="question">Will Netanyahu lose power (removed, resign, or election loss) by end of 202 </td>
+            <td class="domain"><span class="domain-tag politics">politics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 43.0%, transparent 43.0%)">
+                <strong style="color:#f97316">43%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">265d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#22</td>
+            <td class="question">CDC issues Level 3 Travel Health Notice by Dec 31? </td>
+            <td class="domain"><span class="domain-tag politics">politics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #f9731622 42.0%, transparent 42.0%)">
+                <strong style="color:#f97316">42%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#45</td>
+            <td class="question">SCAN: East coast rolling blackouts summer 2026 (El Nino + data centers)? </td>
+            <td class="domain"><span class="domain-tag climate">climate</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 40.0%, transparent 40.0%)">
+                <strong style="color:#fbbf24">40%</strong>
+                <span class="call">COIN FLIP</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#16</td>
+            <td class="question">AI dramatically increases mass exploitation within 12mo? (Theo spirit) </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 35.0%, transparent 35.0%)">
+                <strong style="color:#fbbf24">35%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#29</td>
+            <td class="question">OpenAI effectively controls/slows OpenClaw within 12mo? </td>
+            <td class="domain"><span class="domain-tag business">business</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 35.0%, transparent 35.0%)">
+                <strong style="color:#fbbf24">35%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#31</td>
+            <td class="question">Musk publicly breaks silence on Iran war within 30d? </td>
+            <td class="domain"><span class="domain-tag politics">politics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 35.0%, transparent 35.0%)">
+                <strong style="color:#fbbf24">35%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">5d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#24</td>
+            <td class="question">Brent crude stays above $100 for 30 days? (Garrett) </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 30.0%, transparent 30.0%)">
+                <strong style="color:#fbbf24">30%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">5d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#28</td>
+            <td class="question">Quantum ANNOUNCEMENT triggers BTC price crisis? </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 30.0%, transparent 30.0%)">
+                <strong style="color:#fbbf24">30%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">178d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#41</td>
+            <td class="question">SCAN: Corporate credit crisis (CDS spreads widen >50% from current) by Q3? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 30.0%, transparent 30.0%)">
+                <strong style="color:#fbbf24">30%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#50</td>
+            <td class="question">Will Musk substantially prevail (jury verdict on at least one major claim)  </td>
+            <td class="domain"><span class="domain-tag business">business</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #fbbf2422 30.0%, transparent 30.0%)">
+                <strong style="color:#fbbf24">30%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market">40%</td>
+            <td class="drift"><span style="color:#ef4444;font-weight:bold">+10pp</span></td>
+            <td class="expires">66d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#3</td>
+            <td class="question">Netanyahu held for war crimes before 2027? </td>
+            <td class="domain"><span class="domain-tag politics">politics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 25.0%, transparent 25.0%)">
+                <strong style="color:#86efac">25%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market">41%</td>
+            <td class="drift"><span style="color:#ef4444;font-weight:bold">+16pp</span></td>
+            <td class="expires">26d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#13</td>
+            <td class="question">S&P 500 falls 20%+ from current in 180 days? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 25.0%, transparent 25.0%)">
+                <strong style="color:#86efac">25%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">11d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#44</td>
+            <td class="question">SCAN: HY credit spreads widen to >5% by September 2026? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 25.0%, transparent 25.0%)">
+                <strong style="color:#86efac">25%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#4</td>
+            <td class="question">Food crisis 2027 from Hormuz urea/ammonia disruption? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 20.0%, transparent 20.0%)">
+                <strong style="color:#86efac">20%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">86d</td>
+            <td class="conf">LOW</td>
+        </tr>
+        <tr>
+            <td class="id">#39</td>
+            <td class="question">SCAN: El Nino + oil + debt ceiling + credit compound crisis Q4 2026? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 20.0%, transparent 20.0%)">
+                <strong style="color:#86efac">20%</strong>
+                <span class="call">Prob NOT</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">LOW</td>
+        </tr>
+        <tr>
+            <td class="id">#5</td>
+            <td class="question">9+ US scientists systematically targeted/eliminated? </td>
+            <td class="domain"><span class="domain-tag conspiracy">conspiracy</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 15.0%, transparent 15.0%)">
+                <strong style="color:#86efac">15%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">10d</td>
+            <td class="conf">LOW</td>
+        </tr>
+        <tr>
+            <td class="id">#19</td>
+            <td class="question">Spend shifts back to OpenAI from Claude? </td>
+            <td class="domain"><span class="domain-tag business">business</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 15.0%, transparent 15.0%)">
+                <strong style="color:#86efac">15%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#27</td>
+            <td class="question">Quantum breaks Bitcoin crypto before upgrade? (10yr) </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 12.0%, transparent 12.0%)">
+                <strong style="color:#86efac">12%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">178d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#43</td>
+            <td class="question">SCAN: H5N1 human cluster (5+ cases, single chain) in major US city by Dec? </td>
+            <td class="domain"><span class="domain-tag health">health</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #86efac22 12.0%, transparent 12.0%)">
+                <strong style="color:#86efac">12%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">LOW</td>
+        </tr>
+        <tr>
+            <td class="id">#15</td>
+            <td class="question">All software exploitable by most AI models in 3-9mo? (Theo exact) </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 8.0%, transparent 8.0%)">
+                <strong style="color:#22c55e">8%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">28d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#20</td>
+            <td class="question">Apple or Google acquires/merges Anthropic by 2028? </td>
+            <td class="domain"><span class="domain-tag business">business</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 8.0%, transparent 8.0%)">
+                <strong style="color:#22c55e">8%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">178d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#36</td>
+            <td class="question">SCAN: H5N1 sustained human-to-human transmission 2026? </td>
+            <td class="domain"><span class="domain-tag health">health</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 8.0%, transparent 8.0%)">
+                <strong style="color:#22c55e">8%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">LOW</td>
+        </tr>
+        <tr>
+            <td class="id">#8</td>
+            <td class="question">Nuclear weapon used in conflict before 2030? </td>
+            <td class="domain"><span class="domain-tag geopolitics">geopolitics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 5.0%, transparent 5.0%)">
+                <strong style="color:#22c55e">5%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">87d</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#18</td>
+            <td class="question">Anthropic cost structure makes them uncompetitive vs OpenAI? </td>
+            <td class="domain"><span class="domain-tag business">business</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 5.0%, transparent 5.0%)">
+                <strong style="color:#22c55e">5%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">88d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#25</td>
+            <td class="question">Taxes become irrelevant due to AI in 10-20 years? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 5.0%, transparent 5.0%)">
+                <strong style="color:#22c55e">5%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">04-08-27</td>
+            <td class="conf">MED</td>
+        </tr>
+        <tr>
+            <td class="id">#14</td>
+            <td class="question">Petrodollar collapse (USD <50% oil trade) by 2031? </td>
+            <td class="domain"><span class="domain-tag economics">economics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 3.0%, transparent 3.0%)">
+                <strong style="color:#22c55e">3%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">178d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#23</td>
+            <td class="question">iMessage/Gmail/calls "unusable" from AI spam by May 12? (Bier) </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 3.0%, transparent 3.0%)">
+                <strong style="color:#22c55e">3%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">12d</td>
+            <td class="conf">HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#34</td>
+            <td class="question">Longevity escape velocity for 30yo Canadian male? </td>
+            <td class="domain"><span class="domain-tag technology">technology</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 3.0%, transparent 3.0%)">
+                <strong style="color:#22c55e">3%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">04-08-27</td>
+            <td class="conf">LOW</td>
+        </tr>
+        <tr>
+            <td class="id">#9</td>
+            <td class="question">Massive global depopulation (500M+) within 5 years? </td>
+            <td class="domain"><span class="domain-tag conspiracy">conspiracy</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 2.0%, transparent 2.0%)">
+                <strong style="color:#22c55e">2%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">177d</td>
+            <td class="conf">MED-HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#10</td>
+            <td class="question">Mythos-to-panopticon conspiracy chain? </td>
+            <td class="domain"><span class="domain-tag conspiracy">conspiracy</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 0.0%, transparent 0.0%)">
+                <strong style="color:#22c55e">0%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market"><span style="color:#9ca3af">--</span></td>
+            <td class="drift"><span style="color:#9ca3af">--</span></td>
+            <td class="expires">87d</td>
+            <td class="conf">HIGH</td>
+        </tr>
+        <tr>
+            <td class="id">#11</td>
+            <td class="question">Israel occupies ALL of Lebanon by 2030? </td>
+            <td class="domain"><span class="domain-tag geopolitics">geopolitics</span></td>
+            <td class="estimate" style="background:linear-gradient(90deg, #22c55e22 0.0%, transparent 0.0%)">
+                <strong style="color:#22c55e">0%</strong>
+                <span class="call">NO</span>
+            </td>
+            <td class="market">4%</td>
+            <td class="drift"><span style="color:#6b7280;font-weight:normal">+4pp</span></td>
+            <td class="expires">87d</td>
+            <td class="conf">HIGH</td>
+        </tr></tbody>
+</table>
+</div>
+
+<div class="grid-2">
+<div>
+<h2>Domain Distribution</h2>
+<div class="domain-bar"><span class="domain-tag economics">economics</span><div class="bar" style="width:27.659574468085108%"></div><span>13</span></div><div class="domain-bar"><span class="domain-tag technology">technology</span><div class="bar" style="width:17.02127659574468%"></div><span>8</span></div><div class="domain-bar"><span class="domain-tag politics">politics</span><div class="bar" style="width:14.893617021276595%"></div><span>7</span></div><div class="domain-bar"><span class="domain-tag business">business</span><div class="bar" style="width:12.76595744680851%"></div><span>6</span></div><div class="domain-bar"><span class="domain-tag geopolitics">geopolitics</span><div class="bar" style="width:10.638297872340425%"></div><span>5</span></div><div class="domain-bar"><span class="domain-tag conspiracy">conspiracy</span><div class="bar" style="width:6.382978723404255%"></div><span>3</span></div><div class="domain-bar"><span class="domain-tag health">health</span><div class="bar" style="width:6.382978723404255%"></div><span>3</span></div><div class="domain-bar"><span class="domain-tag climate">climate</span><div class="bar" style="width:4.25531914893617%"></div><span>2</span></div>
+</div>
+<div>
+<h2>Resolved (5)</h2>
+<table class="resolved-table">
+<thead><tr><th>#</th><th>Question</th><th>Pred</th><th>Actual</th><th>Brier</th></tr></thead>
+<tbody>
+        <tr>
+            <td>R1</td>
+            <td>Pizzagate specific claims were true?</td>
+            <td>0.5%</td>
+            <td>NO (0)</td>
+            <td>0.000025</td>
+        </tr>
+        <tr>
+            <td>R2</td>
+            <td>Istanbul consulate attack was Mossad false flag?</td>
+            <td>1%</td>
+            <td>NO (0)</td>
+            <td>0.0001</td>
+        </tr>
+        <tr>
+            <td>R3</td>
+            <td>NK missile launch escalates to military confrontation?</td>
+            <td>4%</td>
+            <td>NO (0)</td>
+            <td>0.0016</td>
+        </tr>
+        <tr>
+            <td>R4</td>
+            <td>US-Iran 2-week negotiations produce lasting deal?</td>
+            <td>22%</td>
+            <td>NO (0)</td>
+            <td>0.0484</td>
+        </tr>
+        <tr>
+            <td>R5</td>
+            <td>US-Iran negotiations produce face-saving framework?</td>
+            <td>50%</td>
+            <td>YES (1)</td>
+            <td>0.25</td>
+        </tr></tbody>
+</table>
+</div>
+</div>
+
+<div style="margin-top:32px; color:#475569; font-size:11px; text-align:center;">
+    Predict Framework v6 | 47 active, 5 resolved | Calibration threshold: 20 resolved (need 15 more)
+</div>
+
+</body>
+</html>
